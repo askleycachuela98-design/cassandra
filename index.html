@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Protect Your Heart: The Heart Detective</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Libre+Franklin:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1820;--wall:#1a2a36;--ink:#ece6da;--dim:#8fa1ad;--brass:#e0a64a;--red:#e04a46;--paper:#e2d9c2;--pi:#2a2418;--line:#2e4352;--green:#6fb58a;
+--type:'Special Elite','Courier New',monospace;--sans:'Libre Franklin',system-ui,sans-serif;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);min-height:100%}
+button{font:inherit;cursor:pointer;color:inherit}:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.screen{display:none;min-height:100vh;padding:20px}.screen.on{display:block}
+#title{text-align:center;padding-top:9vh}
+#title h1{font-family:var(--type);font-weight:400;font-size:clamp(34px,7vw,70px);margin:6px 0 0;line-height:1.05;color:var(--paper)}
+#title h1 b{color:var(--red);font-weight:400}
+#title p{max-width:52ch;margin:16px auto 26px;color:var(--dim);line-height:1.6}
+.heart{font-size:72px;animation:hb 1s infinite;display:block}
+@keyframes hb{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+.btn{background:var(--brass);color:#1a1205;border:0;padding:14px 30px;border-radius:3px;font-weight:600;font-size:16px;box-shadow:0 4px 0 #8a6322}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6322}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.case{display:inline-block;border:1px dashed var(--line);padding:8px 16px;color:var(--brass);font-family:var(--type);font-size:13px}
+#game{max-width:1180px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.top h2{font-family:var(--type);font-weight:400;margin:0;font-size:21px;color:var(--paper)}.meter{font-size:14px;color:var(--dim)}.meter b{color:var(--brass)}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px}@media(max-width:860px){.main{grid-template-columns:1fr}}
+.stage{background:var(--wall);border:1px solid var(--line);border-radius:6px;overflow:hidden;position:relative}
+svg{display:block;width:100%;height:auto}
+.hs{cursor:pointer}.hs .ring{fill:rgba(224,166,74,.14);stroke:var(--brass);stroke-width:2;stroke-dasharray:5 5;animation:pu 2s ease-in-out infinite}
+.hs:hover .ring{fill:rgba(224,166,74,.32)}.hs.done .ring{stroke:var(--green);fill:rgba(111,181,138,.18);animation:none;stroke-dasharray:none}
+@keyframes pu{50%{opacity:.35}}
+.ecg{fill:none;stroke:var(--red);stroke-width:3;stroke-dasharray:260;animation:ec 2.4s linear infinite;opacity:.8}@keyframes ec{from{stroke-dashoffset:260}to{stroke-dashoffset:-260}}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--dim);background:rgba(14,24,32,.85);padding:5px 10px;border-radius:3px}
+.panel{background:var(--paper);color:var(--pi);border-radius:4px;display:flex;flex-direction:column;min-height:420px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.tabs{display:flex;border-bottom:2px solid #b9ad8c}.tabs button{flex:1;background:none;border:0;padding:12px;font-family:var(--type);font-size:16px;color:#6b6147}
+.tabs button.on{color:var(--pi);background:#cfc3a3;box-shadow:inset 0 -3px 0 var(--red)}
+.body{padding:16px;flex:1;overflow:auto;max-height:500px;font-family:var(--type);line-height:1.5;font-size:15px}
+.clue{border-left:3px solid var(--red);padding:2px 0 2px 10px;margin:0 0 12px}.clue small{display:block;color:#6b6147}.clue em{display:block;font-style:normal;color:#8a2a26;font-size:13px;margin-top:3px}
+.empty{color:#6b6147}
+.sus{display:flex;gap:8px;margin-bottom:10px}.sus button{flex:1;background:#cfc3a3;border:1px solid #b9ad8c;padding:8px 4px;font-family:var(--type);font-size:14px;color:var(--pi);border-radius:3px}.sus button.on{background:var(--pi);color:var(--paper)}
+.q{display:block;width:100%;text-align:left;background:none;border:1px solid #b9ad8c;margin:0 0 8px;padding:8px 10px;font-family:var(--type);font-size:14px;color:var(--pi);border-radius:3px}.q:hover{background:#cfc3a3}.q.asked{opacity:.55}
+.say{margin:0 0 12px;padding:10px;background:#ebe3cd;border-radius:3px}.say i{color:#6b6147;font-style:normal;display:block;font-size:13px}
+.foot{padding:12px 16px;border-top:2px solid #b9ad8c;display:flex;justify-content:space-between;align-items:center;gap:10px}.foot span{font-size:13px;color:#6b6147;font-family:var(--type)}
+.foot .btn{padding:9px 16px;font-size:14px;background:var(--red);color:#fff;box-shadow:0 3px 0 #8a2a26}.foot .btn:disabled{background:#a89f86;box-shadow:none;cursor:not-allowed}
+.modal{position:fixed;inset:0;background:rgba(5,10,14,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}.modal.on{display:flex}
+.card{background:var(--paper);color:var(--pi);max-width:540px;width:100%;padding:24px;border-radius:4px;font-family:var(--type);line-height:1.55;max-height:90vh;overflow:auto}
+.card h3{margin:0 0 10px;font-weight:400;font-size:23px}.card .g{background:#ebe3cd;border-left:3px solid var(--green);padding:8px 10px;font-size:14px;margin:10px 0}
+.card .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;background:#cfc3a3;border:1px solid #b9ad8c;border-radius:3px;font-family:var(--type);font-size:15px;color:var(--pi)}.card .opt:hover{background:var(--pi);color:var(--paper)}
+.big{font-size:64px;text-align:center;background:#1a2a36;border:2px solid #6b6147;margin-bottom:12px;padding:10px;border-radius:3px}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);padding:2px 12px;transform:rotate(-6deg);font-size:21px;margin-bottom:10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--brass);color:#1a1205;padding:10px 18px;border-radius:3px;font-weight:600;opacity:0;transition:.3s;z-index:6;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+#gamescr.danger::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 140px rgba(224,74,70,.6);animation:bt 1s infinite}@keyframes bt{50%{opacity:.3}}
+.danger #clk{color:var(--red)}.shake{animation:sh .45s}@keyframes sh{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.big{background:radial-gradient(circle,#2a4256,#101a22)}.big small{display:block;font-size:11px;letter-spacing:.15em;color:var(--brass);margin-top:6px;font-family:var(--type)}
+.stage::after{content:"";position:absolute;inset:0;background:#9fc4e8;opacity:0;pointer-events:none}.flash{opacity:0}
+.stage.bolt::after,.stage.bolt .flash{animation:bolt .6s}@keyframes bolt{0%{opacity:0}8%{opacity:.5}18%{opacity:.05}30%{opacity:.4}100%{opacity:0}}
+.flick{animation:fl 1.4s ease-in-out infinite alternate}@keyframes fl{from{opacity:.07}to{opacity:.28}}
+.pt{width:64px;height:64px;float:left;margin:0 12px 8px 0;border:2px solid #6b6147}
+@media(prefers-reduced-motion:reduce){.heart,.ecg,.hs .ring,.shake,.flick,.stage.bolt::after,.stage.bolt .flash,#gamescr.danger::before{animation:none}}
+</style>
+</head>
+<body>
+<section id="title" class="screen on">
+  <span class="heart" aria-hidden="true">❤️</span>
+  <div class="case">CASE FILE · COMMUNITY HEALTH · NCM 106</div>
+  <h1>Protect Your <b>Heart</b>:<br>The Heart Detective</h1>
+  <p>Mr. Ernesto, 58, has a stent, chest pain and a house full of clues. Search his home, question his family, and find what is putting his heart in danger. Every clue comes straight from the Coronary Artery Disease teaching guide. This case is fictional and for education only.</p>
+  <button class="btn" id="start">Open the case</button>
+</section>
+
+<section id="gamescr" class="screen"><div id="game">
+  <div class="top"><h2>Mr. Ernesto’s House</h2>
+    <div class="meter">Next attack in <b id="clk">10:00</b> · Evidence <b id="ev">0</b> of 10 · Tries <b id="tries">3</b> <button class="btn ghost" id="mus" style="padding:4px 10px;font-size:13px;margin-left:8px">♪ Music on</button></div></div>
+  <div class="main">
+    <div class="stage">
+      <svg viewBox="0 0 800 450" role="img" aria-label="Mr. Ernesto’s home with objects to inspect">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24394a"/><stop offset="1" stop-color="#16222b"/></linearGradient>
+        <radialGradient id="lp" cx=".4" cy=".6" r=".7"><stop offset="0" stop-color="#e0a64a" stop-opacity=".28"/><stop offset="1" stop-color="#e0a64a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="vg" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs>
+        <rect width="800" height="450" fill="url(#g)"/><rect y="372" width="800" height="78" fill="#111b22"/><path d="M0 372H800" stroke="#2e4352" stroke-width="3"/>
+        <pattern id="wp" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M20 0v40M0 20h40" stroke="#fff" stroke-opacity=".035"/><circle cx="20" cy="20" r="3" fill="#fff" fill-opacity=".05"/></pattern>
+        <rect width="800" height="372" fill="url(#wp)"/><rect y="318" width="800" height="54" fill="#0e1820" opacity=".7"/><path d="M0 318H800" stroke="#3b5567" stroke-width="3"/>
+        <path d="M0 450L50 372H750L800 450z" fill="#2a1218" opacity=".55"/><path d="M90 440L115 385H685L710 440z" fill="none" stroke="#8a6a30" stroke-opacity=".35" stroke-width="3"/>
+        <rect x="310" y="60" width="140" height="110" fill="#0a1218" stroke="#3b5567" stroke-width="6"/><path d="M380 60v110M310 115h140" stroke="#3b5567" stroke-width="4"/><circle cx="410" cy="95" r="12" fill="#cfd8de" opacity=".8"/><rect class="flash" x="313" y="63" width="134" height="104" fill="#cfe6ff"/><path d="M350 70l-6 22M420 110l-6 22M330 130l-6 22" stroke="#7fa3bb" stroke-width="2" opacity=".7"/><path d="M290 55q22 70 0 125h28q-16-60 0-125zM470 55q-22 70 0 125h-28q16-60 0-125z" fill="#7a2a2e"/>
+        <rect x="60" y="205" width="130" height="8" fill="#3d2d20"/><rect x="590" y="70" width="80" height="60" fill="#e2d9c2" stroke="#8a6a30" stroke-width="4"/><path d="M602 92h56M602 108h40" stroke="#2a2418" stroke-width="3"/>
+        <polyline class="ecg" points="20,60 90,60 105,60 115,30 128,92 140,48 152,60 290,60"/>
+        <rect x="395" y="190" width="70" height="8" fill="#3d2d20"/>
+        <rect x="705" y="110" width="85" height="262" fill="#cfd8de" stroke="#8fa1ad" stroke-width="4" rx="4"/><path d="M705 215H790" stroke="#8fa1ad" stroke-width="3"/>
+        <rect x="70" y="372" width="290" height="14" fill="#4a3322"/><rect x="85" y="386" width="14" height="50" fill="#3a281a"/><rect x="330" y="386" width="14" height="50" fill="#3a281a"/>
+        <rect x="540" y="372" width="130" height="14" fill="#4a3322"/><rect x="552" y="386" width="12" height="50" fill="#3a281a"/><rect x="646" y="386" width="12" height="50" fill="#3a281a"/>
+        <rect width="800" height="450" fill="url(#lp)"/><ellipse class="flick" cx="330" cy="372" rx="200" ry="26" fill="#e0a64a"/><ellipse class="flick" cx="745" cy="372" rx="60" ry="20" fill="#e0a64a"/><g id="hsl"></g><rect width="800" height="450" fill="url(#vg)" pointer-events="none"/>
+      </svg>
+      <div class="hint">Click the glowing objects to investigate</div>
+    </div>
+    <aside class="panel" aria-label="Case notebook">
+      <div class="tabs"><button class="on" data-tab="clues">Evidence</button><button data-tab="sus">Interviews</button></div>
+      <div class="body" id="body"></div>
+      <div class="foot"><span id="need">Find 5 pieces of evidence</span><button class="btn" id="accuse" disabled>Name the cause</button></div>
+    </aside>
+  </div>
+</div></section>
+
+<div class="modal" id="modal"><div class="card" id="card"></div></div><div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var C={
+pill:{e:"💊",t:"Untouched pillbox",d:"Mr. Ernesto’s pillbox: the Clopidogrel slots are full since Monday. No phone alarm is set.",g:"Antiplatelets (low-dose aspirin, clopidogrel) stop platelets from sticking together and forming clots in narrowed arteries. Take them as prescribed at the same time daily. Do not stop without your doctor’s advice, especially if you have a stent."},
+statin:{e:"🧴",t:"Atorvastatin bottle",d:"The bottle is almost full. A lab slip tucked under it says his LDL is now normal.",g:"Continue statins even when cholesterol is normal, because the medicine is what keeps it normal. Statins also steady plaque so it does not easily rupture."},
+pain:{e:"🩹",t:"Painkiller strips",d:"Empty strips of mefenamic acid and ibuprofen, taken for a toothache.",g:"Avoid other painkillers such as ibuprofen or mefenamic acid unless your doctor allows them. Tell your dentist or doctor you take an antiplatelet before any extraction or surgery."},
+smoke:{e:"🚬",t:"Ashtray and vape",d:"A full ashtray and a vape pen sit on the side table.",g:"Smoking or vaping raises the risk of CAD. Quit, and avoid other people’s smoke."},
+salt:{e:"🧂",t:"Salty pantry",d:"Dried fish (tuyo and daing), instant noodles, fish sauce (patis) and shrimp paste (bagoong) crowd the shelf.",g:"Cut down on salt. Season with vinegar, calamansi, garlic, onion and ginger, and choose vegetable-rich dishes like sinigang, tinola or pinakbet instead."},
+juice:{e:"🍊",t:"Grapefruit juice and milk tea",d:"The fridge holds grapefruit juice, softdrinks and sweet milk tea.",g:"Avoid grapefruit juice while taking statins. Swap sweet drinks for water, unsweetened buko juice or tea without sugar."}};
+var HS={pill:[150,335],statin:[270,335],pain:[430,162],smoke:[605,335],salt:[125,172],juice:[748,165]};
+var S={
+ern:{n:"Mr. Ernesto",r:"The patient, 58",a:[
+ ["How do you feel?","My chest feels heavy, like it’s being squeezed. The pain runs to my left arm and jaw, and I’m sweating cold."],
+ ["Are you taking your medicines?","My cholesterol test came back normal and I felt fine, so I stopped my pills on my own.",["Ernesto stopped his medicines","He quit his heart medicines by himself because he felt well and his cholesterol looked normal."]],
+ ["What did you eat today?","Dried fish (tuyo) and instant noodles for lunch, then a cigarette. And grapefruit juice, for my health!"]]},
+nena:{n:"Mrs. Nena",r:"His wife",a:[
+ ["Since when has he skipped his pills?","He hasn’t taken them since Monday. He said he was fine."],
+ ["Any heart procedure before?","He had a stent put in six months ago.",["Ernesto has a stent","A stent was placed six months ago, so stopping his antiplatelet on his own is especially dangerous."]],
+ ["Anything else?","He took mefenamic acid for his toothache, and he never wrote down his medicines for the doctor."]]},
+jun:{n:"Jun",r:"His son",a:[
+ ["What did you do when the pain started?","I told him to call 911, but he wanted me to drive him myself. That was wrong, wasn’t it?",["Warning signs ignored","Chest pain spreading to the arm and jaw with cold sweat needs 911 or the nearest hospital at once. Never drive yourself."]],
+ ["Does he go for check-ups?","He hasn’t had a check-up or a lipid test since the stent."],
+ ["What would help him remember?","A pillbox, a phone alarm, and taking the pills with breakfast."]]}};
+var OPT=[
+["Stopping his antiplatelet on his own, even with a stent",1,"Correct. With a stent in a narrowed artery, skipping clopidogrel lets platelets clump into a clot, which can block the artery and cause a heart attack."],
+["Eating salty food like dried fish and instant noodles",0,"Salt strains the heart and blood pressure, but it is not what put a stented artery at risk this week."],
+["Taking mefenamic acid for his toothache",0,"Avoid it with an antiplatelet because it adds bleeding risk, but it did not cause a clot."],
+["Drinking grapefruit juice with his statin",0,"Grapefruit juice should be avoided with statins, but his statin lapse and the clot risk were the bigger danger."]];
+var found={},asked={},tab="clues",who="ern",tries=3,T=600,iv;
+function show(i){document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")});$(i).classList.add("on");scrollTo(0,0)}
+function toast(t){var e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove("on")},1800)}
+function modal(h){$("#card").innerHTML=h;$("#modal").classList.add("on")}
+function close(){$("#modal").classList.remove("on")}
+function shake(){var c=$("#card");c.classList.add("shake");setTimeout(function(){c.classList.remove("shake")},500)}
+function count(){return Object.keys(found).length}
+function update(){$("#ev").textContent=count();$("#tries").textContent=tries;var ok=count()>=5,n=5-count();$("#accuse").disabled=!ok;$("#need").textContent=ok?"Ready to name the cause":"Find "+n+" more piece"+(n===1?"":"s")+" of evidence"}
+function addClue(k,c){if(found[k])return false;found[k]=c;update();return true}
+function render(){var b=$("#body"),h="";
+ document.querySelectorAll(".tabs button").forEach(function(x){x.classList.toggle("on",x.dataset.tab===tab)});
+ if(tab==="clues"){var ks=Object.keys(found);if(!ks.length)h='<p class="empty">Nothing yet. Search the house and talk to the family.</p>';
+  ks.forEach(function(k){var c=found[k];h+='<div class="clue"><small>'+c.t+'</small>'+c.d+(c.g?'<em>Guide: '+c.g+'</em>':'')+'</div>'})}
+ else{h='<div class="sus">';Object.keys(S).forEach(function(k){h+='<button data-who="'+k+'" class="'+(k===who?"on":"")+'">'+S[k].n.replace("Mr. ","").replace("Mrs. ","")+'</button>'});
+  var P={ern:['#2a3d4a','#d8b394','#7a3b33','#bdb8ac'],nena:['#4a2f3c','#e8c7a8','#3f5a4a','#2a1a14'],jun:['#3a3a2a','#c9a07e','#34485c','#1b1410']}[who];
+  h+='</div><svg class="pt" viewBox="0 0 60 60"><rect width="60" height="60" fill="'+P[0]+'"/><path d="M6 60q4-20 24-20t24 20z" fill="'+P[2]+'"/><circle cx="30" cy="26" r="11" fill="'+P[1]+'"/><path d="M18 26q0-17 12-17t12 17q-6-9-12-9t-12 9z" fill="'+P[3]+'"/><circle cx="26" cy="27" r="1.5" fill="#111"/><circle cx="34" cy="27" r="1.5" fill="#111"/></svg><p><b>'+S[who].n+'</b>, '+S[who].r+'</p>';
+  S[who].a.forEach(function(q,i){var d=asked[who+i];h+='<button class="q'+(d?" asked":"")+'" data-q="'+i+'">'+q[0]+'</button>';if(d)h+='<div class="say"><i>'+S[who].n+' says:</i>'+q[1]+'</div>'});var fk=Object.keys(found).filter(function(k){return C[k]});if(fk.length){h+='<p style="margin:14px 0 6px"><b>Confront with evidence</b></p>';fk.forEach(function(k){h+='<button class="q" data-pr="'+k+'">'+C[k].e+' '+C[k].t+'</button>'})}}
+ b.innerHTML=h}
+document.addEventListener("click",function(e){var t=e.target,hs=t.closest&&t.closest(".hs");
+ if(hs){inspect(hs.dataset.id,hs);return}
+ if(t.dataset.tab){tab=t.dataset.tab;render()}
+ if(t.dataset.who){who=t.dataset.who;render()}
+ if(t.dataset.pr){confront(t.dataset.pr)}
+ if(t.dataset.q!==undefined){var i=+t.dataset.q,q=S[who].a[i];asked[who+i]=1;
+  if(q[2]&&addClue("t_"+who,{t:q[2][0],d:q[2][1]}))toast("New evidence logged");render()}});
+document.addEventListener("keydown",function(e){var el=e.target;if((e.key==="Enter"||e.key===" ")&&el.classList&&el.classList.contains("hs")){e.preventDefault();inspect(el.dataset.id,el)}});
+function inspect(k,el){var c=C[k];el.classList.add("done");var f=addClue(k,{t:c.t,d:c.d,g:c.g});tab="clues";render();
+ modal('<div class="big">'+c.e+'<small>EVIDENCE · '+c.t.toUpperCase()+'</small></div><h3>'+c.t+'</h3><p>'+c.d+'</p><div class="g"><b>From the guide:</b> '+c.g+'</div><button class="opt" id="ok">'+(f?"Add to notebook":"Close")+'</button>');$("#ok").onclick=close}
+var g="";Object.keys(HS).forEach(function(k){var p=HS[k];g+='<g class="hs" data-id="'+k+'" tabindex="0" role="button" aria-label="Inspect '+C[k].t+'"><circle class="ring" cx="'+p[0]+'" cy="'+p[1]+'" r="36"/><text x="'+p[0]+'" y="'+(p[1]+14)+'" text-anchor="middle" font-size="38">'+C[k].e+'</text></g>'});$("#hsl").innerHTML=g;
+var RX={ern:{pill:"He looks away. “I felt fine, so I stopped. I thought I didn’t need them anymore.”",statin:"“My cholesterol is normal now. Why keep taking them?” He doesn’t realize the pills are what keep it normal.",pain:"“It was just a toothache. I only wanted the pain gone.” He never told his dentist about his blood thinner.",smoke:"“It’s just one cigarette.” His hand shakes as he says it.",salt:"“Dried fish and shrimp paste are so tasty!”",juice:"“Grapefruit is healthy, isn’t it?”",_:"He shrugs."},nena:{pill:"“I reminded him, but he wouldn’t listen.”",pain:"“He took those from the cabinet without asking.”",salt:"“I cook what he likes. I didn’t know it was bad for him.”",_:"She sighs. “I don’t know what to say.”"},jun:{pill:"“He should have a pillbox and a phone alarm.”",smoke:"“I already told him to quit, vape too.”",_:"Jun frowns. “I don’t know anything about that.”"}};
+function confront(k){var r=RX[who]||{},txt=r[k]||r._||"No reaction.";
+if(who==="ern"&&(k==="pill"||k==="statin"||k==="pain")){sting();if(addClue("t_conf",{t:"Ernesto’s admission",d:"Confronted with his own pills, Ernesto admits he decided by himself that he no longer needed them."}))toast("New evidence logged")}
+modal('<h3>'+S[who].n+'</h3><p>'+txt+'</p><button class="opt" id="okc">Press on</button>');$("#okc").onclick=close;render()}
+var AC2,bv;function thunder(){try{var c=new (window.AudioContext||window.webkitAudioContext)(),b=c.createBuffer(1,c.sampleRate*1.6,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);var s=c.createBufferSource(),f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=200;s.buffer=b;s.connect(f);f.connect(c.destination);s.start()}catch(e){}}
+function bolt(){var s=document.querySelector(".stage");s.classList.remove("bolt");void s.offsetWidth;s.classList.add("bolt");setTimeout(thunder,500)}
+function rank(){var n=count();return n>=10?"Chief Heart Detective":n>=8?"Community Health Detective":"Trainee Nurse"}
+$("#accuse").onclick=function(){var h='<h3>What put Mr. Ernesto’s heart in the most danger?</h3><p>'+tries+' '+(tries===1?"try":"tries")+' left.</p>';
+ OPT.forEach(function(o,i){h+='<button class="opt" data-o="'+i+'">'+o[0]+'</button>'});h+='<button class="opt" id="no">Keep investigating</button>';modal(h);$("#no").onclick=close;
+ document.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){judge(+b.dataset.o)}})};
+function again(){found={};asked={};tries=3;tab="clues";document.querySelectorAll(".hs").forEach(function(x){x.classList.remove("done")});close();update();render();startTimer()}
+function judge(i){var o=OPT[i];
+ if(o[1]){stopT();modal('<div class="stamp">CASE SOLVED</div><h3>Skipping the antiplatelet</h3><p>'+o[2]+'</p><div class="g"><b>Quick recap:</b> Antiplatelets stop clots, statins lower cholesterol. Take both exactly as prescribed, never stop them on your own, avoid ibuprofen and mefenamic acid unless allowed, quit smoking, eat less salt, skip grapefruit juice, and call 911 for chest pain. Never drive yourself.</div><p>Evidence found: '+count()+' of 10<br>Rank: <b>'+rank()+'</b></p><button class="opt" id="ag">Play again</button>');$("#ag").onclick=function(){show("#title");again();stopT()}}
+ else{tries--;sting();update();
+  if(tries<=0){stopT();modal('<div class="stamp">CASE COLD</div><h3>Out of tries</h3><p>The answer was stopping his antiplatelet with a stent. Revisit the pillbox and Mrs. Nena’s testimony.</p><button class="opt" id="ag2">Try again</button>');$("#ag2").onclick=again}
+  else{modal('<h3>Not the main cause</h3><p>'+o[2]+' '+tries+' '+(tries===1?"try":"tries")+' left.</p><button class="opt" id="ok2">Back to the house</button>');$("#ok2").onclick=close;shake()}}}
+function fmt(){return Math.floor(T/60)+":"+("0"+T%60).slice(-2)}
+function stopT(){clearInterval(iv);clearInterval(bv);$("#gamescr").classList.remove("danger")}
+function startTimer(){stopT();T=600;$("#clk").textContent=fmt();bv=setInterval(bolt,11000);setTimeout(bolt,2500);iv=setInterval(function(){T--;$("#clk").textContent=fmt();if(T===60){$("#gamescr").classList.add("danger");toast("One minute left!")}if(T<=0){stopT();modal('<div class="stamp">TIME’S UP</div><h3>Another attack begins</h3><p>You ran out of time. The cause was his skipped antiplatelet with a stent. Act sooner next time, and always call 911 for warning signs.</p><button class="opt" id="ag3">Try again</button>');$("#ag3").onclick=again}},1000)}
+var AC,MG,stp=0,mon=true,NT=[110,123.5,116.5,110,130.8,123.5,98,103.8];
+function startMusic(){try{if(AC){AC.resume();return}AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.5;MG.connect(AC.destination);
+ [55,55.5,82.4].forEach(function(f,i){var o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type=i<2?"sawtooth":"sine";o.frequency.value=f;l.type="lowpass";l.frequency.value=170;g.gain.value=i<2?.07:.12;o.connect(l);l.connect(g);g.connect(MG);o.start()});tick()}catch(e){}}
+function tick(){if(!AC)return;var n=AC.currentTime,s=stp++,d=T<=60?.17:T<=240?.22:.28;
+ if(mon&&AC.state==="running"){var o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type="triangle";o.frequency.value=NT[s%8]*(T<=60&&s%2?2:1);f.type="lowpass";f.frequency.value=1400;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.14,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+.3);o.connect(f);f.connect(g);g.connect(MG);o.start(n);o.stop(n+.32);
+  if(s%4===0||(T<=60&&s%4===2)){var k=AC.createOscillator(),kg=AC.createGain();k.frequency.setValueAtTime(130,n);k.frequency.exponentialRampToValueAtTime(40,n+.15);kg.gain.setValueAtTime(.7,n);kg.gain.exponentialRampToValueAtTime(.0001,n+.25);k.connect(kg);kg.connect(MG);k.start(n);k.stop(n+.3)}}
+ setTimeout(tick,d*1000)}
+function sting(){if(!AC||!mon)return;var n=AC.currentTime;[220,233,330].forEach(function(fr){var o=AC.createOscillator(),g=AC.createGain();o.type="sawtooth";o.frequency.value=fr;g.gain.setValueAtTime(.18,n);g.gain.exponentialRampToValueAtTime(.0001,n+1.2);o.connect(g);g.connect(MG);o.start(n);o.stop(n+1.3)})}
+$("#mus").onclick=function(){mon=!mon;if(MG)MG.gain.value=mon?.5:0;this.textContent=mon?"♪ Music on":"♪ Music off"};
+$("#start").onclick=function(){show("#gamescr");render();update();startMusic();
+ modal('<div class="stamp">URGENT</div><h3>Mr. Ernesto is in pain</h3><p>Heavy chest, pain spreading to the arm and jaw, cold sweat. His family waits for answers. Find out what is endangering his heart before the next attack. Every object holds a lesson from the heart-health guide.</p><button class="opt" id="go">Start the clock</button>');$("#go").onclick=function(){close();startTimer()}};
+})();
+</script>
+</body>
+</html>
